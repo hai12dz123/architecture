@@ -1,0 +1,1101 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Kiến trúc hệ thống – Ứng dụng Khí tượng</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        background: #f0f2f4;
+        font-family: "Segoe UI", Arial, sans-serif;
+        padding: 28px;
+      }
+
+      .canvas {
+        max-width: 1500px;
+        margin: 0 auto;
+        background: #fff;
+        border: 1px solid #ccc;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+        padding: 34px 36px 44px;
+      }
+
+      .diagram-title {
+        font-size: 16px;
+        font-weight: 700;
+        text-align: center;
+        border-bottom: 2px solid #000;
+        padding-bottom: 10px;
+        margin-bottom: 28px;
+      }
+
+      .diagram {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+      }
+      .center {
+        display: flex;
+        justify-content: center;
+      }
+
+      .box {
+        background: #dae8fc;
+        border: 1.5px solid #6c8ebf;
+        text-align: center;
+        padding: 10px 10px 12px;
+        min-height: 76px;
+      }
+      .box-title {
+        font-size: 12px;
+        font-weight: 700;
+        color: #000;
+        margin-bottom: 2px;
+      }
+      .box-type {
+        font-size: 10px;
+        font-style: italic;
+        color: #555;
+        margin-bottom: 5px;
+      }
+      .box-desc {
+        font-size: 10.5px;
+        color: #333;
+        line-height: 1.35;
+      }
+
+      .box-gray {
+        background: #f2f2f2;
+        border-color: #999;
+      }
+      .box-yellow {
+        background: #fff2cc;
+        border-color: #d6b656;
+      }
+      .box-green {
+        background: #d5e8d4;
+        border-color: #82b366;
+      }
+
+      .group {
+        border: 1.5px solid #888;
+        position: relative;
+      }
+      .group-title {
+        position: absolute;
+        top: -11px;
+        left: 10px;
+        background: #fff;
+        padding: 0 6px;
+        font-size: 11px;
+        font-weight: 700;
+        font-style: italic;
+        color: #444;
+        white-space: nowrap;
+      }
+      .group-body {
+        padding: 22px 14px 14px;
+      }
+
+      .g3 {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+      }
+      .g4 {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+      }
+      .g5 {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 10px;
+      }
+      .g6 {
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        gap: 10px;
+      }
+
+      .split-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+      .split-main {
+        display: grid;
+        grid-template-columns: 2.2fr 1fr 1fr 1fr;
+        gap: 14px;
+      }
+
+      .note {
+        font-size: 10.5px;
+        color: #666;
+        font-style: italic;
+        line-height: 1.45;
+      }
+
+      .v-arrow {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2px;
+      }
+      .v-arrow .line {
+        width: 1.5px;
+        background: #555;
+      }
+      .v-arrow .tip-down {
+        width: 0;
+        height: 0;
+        border-left: 5px solid transparent;
+        border-right: 5px solid transparent;
+        border-top: 7px solid #555;
+      }
+      .v-arrow .tip-up {
+        width: 0;
+        height: 0;
+        border-left: 5px solid transparent;
+        border-right: 5px solid transparent;
+        border-bottom: 7px solid #555;
+      }
+      .v-arrow .label {
+        font-size: 10px;
+        color: #555;
+        font-style: italic;
+        background: #fff;
+        padding: 0 4px;
+        text-align: center;
+      }
+
+      .h-flow {
+        display: grid;
+        grid-template-columns: 1fr 70px 1fr;
+        align-items: center;
+        gap: 10px;
+      }
+      .h-flow-4 {
+        display: grid;
+        grid-template-columns: 1fr 70px 1fr 70px 1fr;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .h-arrow {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+      }
+      .h-arrow .line {
+        height: 1.5px;
+        flex: 1;
+        background: #555;
+      }
+      .h-arrow .tip {
+        width: 0;
+        height: 0;
+        border-top: 5px solid transparent;
+        border-bottom: 5px solid transparent;
+        border-left: 7px solid #555;
+      }
+      .h-arrow .label {
+        font-size: 9.5px;
+        color: #555;
+        font-style: italic;
+        white-space: nowrap;
+      }
+
+      .db-group {
+        border: 1.5px solid #888;
+      }
+      .db-group-title {
+        background: #f5f5f5;
+        border-bottom: 1.5px solid #888;
+        font-size: 10.5px;
+        font-weight: 700;
+        color: #333;
+        padding: 4px 8px;
+      }
+      .db-group-body {
+        padding: 8px 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .db-item {
+        font-size: 10px;
+        color: #333;
+        font-family: "Courier New", monospace;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+      }
+      .db-dot {
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        background: #6c8ebf;
+        flex-shrink: 0;
+      }
+
+      .sub-title {
+        font-size: 11px;
+        font-weight: 700;
+        color: #333;
+        margin-bottom: 8px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="canvas">
+      <div class="diagram-title">
+        HỆ THỐNG THÔNG TIN KHÍ TƯỢNG VQ — SƠ ĐỒ KIẾN TRÚC HỆ THỐNG
+      </div>
+
+      <div class="diagram">
+        <!-- USER -->
+        <div class="center">
+          <div class="box" style="width: 220px">
+            <div class="box-title">Người dùng</div>
+          </div>
+        </div>
+
+        <div class="center">
+          <div class="v-arrow">
+            <div class="line" style="height: 16px"></div>
+            <div class="label">thao tác giao diện</div>
+            <div class="line" style="height: 16px"></div>
+            <div class="tip-down"></div>
+          </div>
+        </div>
+
+        <!-- APP -->
+        <div class="group">
+          <div class="group-title">
+            Ứng dụng Desktop Khí tượng [VB.NET WinForms]
+          </div>
+          <div
+            class="group-body"
+            style="display: flex; flex-direction: column; gap: 14px"
+          >
+            <!-- MAIN FORMS -->
+            <div class="group">
+              <div class="group-title">Các màn hình chính</div>
+              <div class="group-body">
+                <div class="g6">
+                  <div class="box">
+                    <div class="box-title">Màn hình chính</div>
+                    <div class="box-type">[Menu gốc]</div>
+                    <div class="box-desc">
+                      Điểm khởi động, mở trực tiếp các màn hình chính.
+                    </div>
+                  </div>
+                  <div class="box">
+                    <div class="box-title">Sở chỉ huy</div>
+                    <div class="box-type">[Màn hình chính]</div>
+                    <div class="box-desc">Chế độ dành cho sở chỉ huy.</div>
+                  </div>
+                  <div class="box">
+                    <div class="box-title">Dự báo khí tượng</div>
+                    <div class="box-type">[Màn hình chính]</div>
+                    <div class="box-desc">
+                      Chế độ đầy đủ các tính năng dự báo.
+                    </div>
+                  </div>
+                  <div class="box">
+                    <div class="box-title">Thống kê số liệu</div>
+                    <div class="box-type">[Màn hình chính]</div>
+                    <div class="box-desc">
+                      Thống kê nội bộ và gọi công cụ ngoài.
+                    </div>
+                  </div>
+                  <div class="box">
+                    <div class="box-title">Quan trắc khí tượng</div>
+                    <div class="box-type">[Màn hình độc lập]</div>
+                    <div class="box-desc">
+                      Màn hình trạm mở trực tiếp từ menu chính.
+                    </div>
+                  </div>
+                  <div class="box">
+                    <div class="box-title">Quản trị hệ thống</div>
+                    <div class="box-type">[Màn hình độc lập]</div>
+                    <div class="box-desc">
+                      Cấu hình credential và thông tin kết nối.
+                    </div>
+                  </div>
+                </div>
+                <div style="height: 8px"></div>
+              </div>
+            </div>
+
+            <!-- MODULES -->
+            <div class="split-2">
+              <!-- forecast -->
+              <div class="group">
+                <div class="group-title">
+                  Các thành phần thuộc "Dự báo khí tượng"
+                </div>
+                <div class="group-body">
+                  <div class="g3">
+                    <div class="box">
+                      <div class="box-title">Quan trắc</div>
+                      <div class="box-type">[Màn hình con]</div>
+                      <div class="box-desc">
+                        Hiển thị số liệu quan trắc theo tab.
+                      </div>
+                    </div>
+                    <div class="box">
+                      <div class="box-title">Dự báo sân bay</div>
+                      <div class="box-type">[Hộp thoại]</div>
+                      <div class="box-desc">Dự báo điểm cho từng sân bay.</div>
+                    </div>
+                    <div class="box">
+                      <div class="box-title">Bản đồ dự báo</div>
+                      <div class="box-type">[Hộp thoại]</div>
+                      <div class="box-desc">
+                        Hiển thị trường dự báo trên bản đồ.
+                      </div>
+                    </div>
+                    <div class="box">
+                      <div class="box-title">Thời tiết đường bay</div>
+                      <div class="box-type">[Hộp thoại]</div>
+                      <div class="box-desc">
+                        Bản đồ thời tiết dọc tuyến bay.
+                      </div>
+                    </div>
+                    <div class="box">
+                      <div class="box-title">Biểu đồ thời gian</div>
+                      <div class="box-type">[Hộp thoại]</div>
+                      <div class="box-desc">Ảnh / biểu đồ theo thời gian.</div>
+                    </div>
+                    <div class="box">
+                      <div class="box-title">Bản tin KTTV</div>
+                      <div class="box-type">[Hộp thoại]</div>
+                      <div class="box-desc">
+                        Tra cứu và hiển thị bản tin khí tượng.
+                      </div>
+                    </div>
+                    <div class="box">
+                      <div class="box-title">Vệ tinh</div>
+                      <div class="box-type">[Panel]</div>
+                      <div class="box-desc">
+                        Ảnh vệ tinh, loại ảnh, animation.
+                      </div>
+                    </div>
+                    <div class="box">
+                      <div class="box-title">Radar</div>
+                      <div class="box-type">[Panel]</div>
+                      <div class="box-desc">
+                        Sản phẩm radar, khung thời gian.
+                      </div>
+                    </div>
+                    <div class="box">
+                      <div class="box-title">Mô hình dự báo</div>
+                      <div class="box-type">[Panel]</div>
+                      <div class="box-desc">Hiển thị sản phẩm mô hình GFS.</div>
+                    </div>
+                    <div class="box">
+                      <div class="box-title">Mây phân giải thấp</div>
+                      <div class="box-type">[Hộp thoại]</div>
+                      <div class="box-desc">
+                        Danh sách ảnh mây phân giải thấp.
+                      </div>
+                    </div>
+                    <div class="box">
+                      <div class="box-title">Biên tập đường bay</div>
+                      <div class="box-type">[Màn hình modeless]</div>
+                      <div class="box-desc">
+                        Vẽ waypoint và đường bay trên bản đồ.
+                      </div>
+                    </div>
+                    <div class="box">
+                      <div class="box-title">Chế độ bản đồ</div>
+                      <div class="box-type">[Component]</div>
+                      <div class="box-desc">Bản đồ số / trực tuyến.</div>
+                    </div>
+                    <div class="box">
+                      <div class="box-title">Cấu hình</div>
+                      <div class="box-type">[Hộp thoại]</div>
+                      <div class="box-desc">
+                        Cấu hình project, contour, hiển thị.
+                      </div>
+                    </div>
+                  </div>
+                  <div style="height: 14px"></div>
+                  <div class="sub-title">
+                    Kết nối trực tiếp đến chương trình ngoài
+                  </div>
+                  <div class="h-flow">
+                    <div class="box-yellow box">
+                      <div class="box-title">Cảnh báo bão</div>
+                      <div class="box-type">
+                        [Chức năng trong Dự báo khí tượng]
+                      </div>
+                      <div class="box-desc">
+                        Chỉ thực hiện gọi công cụ ngoài.
+                      </div>
+                    </div>
+                    <div class="h-arrow">
+                      <div class="line"></div>
+                      <div class="label">gọi exe ngoài</div>
+                      <div class="tip"></div>
+                    </div>
+                    <div class="box-yellow box">
+                      <div class="box-title">Typhoontool.exe</div>
+                      <div class="box-type">[Chương trình ngoài]</div>
+                      <div class="box-desc">Công cụ cảnh báo bão độc lập.</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- command -->
+              <div class="group">
+                <div class="group-title">Các thành phần thuộc "Sở chỉ huy"</div>
+                <div class="group-body">
+                  <div class="g3">
+                    <div class="box">
+                      <div class="box-title">Quan trắc</div>
+                      <div class="box-type">[Màn hình con]</div>
+                      <div class="box-desc">Hiển thị số liệu quan trắc.</div>
+                    </div>
+                    <div class="box">
+                      <div class="box-title">Vệ tinh</div>
+                      <div class="box-type">[Panel]</div>
+                      <div class="box-desc">Ảnh vệ tinh và loại ảnh.</div>
+                    </div>
+                    <div class="box">
+                      <div class="box-title">Radar</div>
+                      <div class="box-type">[Panel]</div>
+                      <div class="box-desc">Sản phẩm radar thời tiết.</div>
+                    </div>
+                    <div class="box">
+                      <div class="box-title">Mây phân giải thấp</div>
+                      <div class="box-type">[Hộp thoại]</div>
+                      <div class="box-desc">Xem ảnh mây phân giải thấp.</div>
+                    </div>
+                    <div class="box">
+                      <div class="box-title">Chế độ bản đồ</div>
+                      <div class="box-type">[Component]</div>
+                      <div class="box-desc">Bản đồ số / trực tuyến.</div>
+                    </div>
+                    <div class="box">
+                      <div class="box-title">Cấu hình</div>
+                      <div class="box-type">[Hộp thoại]</div>
+                      <div class="box-desc">Cấu hình project và hiển thị.</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- stats external -->
+            <div class="group">
+              <div class="group-title">
+                Kết nối trực tiếp đến chương trình ngoài
+              </div>
+              <div class="group-body">
+                <div class="h-flow">
+                  <div class="box-yellow box">
+                    <div class="box-title">Thống kê số liệu</div>
+                    <div class="box-type">[Màn hình thống kê]</div>
+                    <div class="box-desc">
+                      Có thể gọi công cụ thống kê sân bay ngoài.
+                    </div>
+                  </div>
+                  <div class="h-arrow">
+                    <div class="line"></div>
+                    <div class="label">gọi exe ngoài</div>
+                    <div class="tip"></div>
+                  </div>
+                  <div class="box-yellow box">
+                    <div class="box-title">Airport_Statistics_GUI.exe</div>
+                    <div class="box-type">[Chương trình ngoài]</div>
+                    <div class="box-desc">
+                      Công cụ thống kê sân bay độc lập.
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- shared -->
+            <div class="group">
+              <div class="group-title">Thư viện / Module dùng chung</div>
+              <div class="group-body">
+                <div class="g4">
+                  <div class="box">
+                    <div class="box-title">Quản lý project bản đồ</div>
+                    <div class="box-type">[Module]</div>
+                    <div class="box-desc">
+                      Đọc / ghi project map và lớp GIS.
+                    </div>
+                  </div>
+                  <div class="box">
+                    <div class="box-title">Xử lý GIS / shapefile</div>
+                    <div class="box-type">[Module]</div>
+                    <div class="box-desc">Đọc shapefile, hỗ trợ rendering.</div>
+                  </div>
+                  <div class="box">
+                    <div class="box-title">Xử lý dữ liệu vệ tinh</div>
+                    <div class="box-type">[Module]</div>
+                    <div class="box-desc">Đọc ảnh vệ tinh từ database.</div>
+                  </div>
+                  <div class="box">
+                    <div class="box-title">Số liệu nội địa</div>
+                    <div class="box-type">[Module]</div>
+                    <div class="box-desc">Xử lý dữ liệu khí tượng nội địa.</div>
+                  </div>
+                  <div class="box">
+                    <div class="box-title">Hỗ trợ truy vấn cơ sở dữ liệu</div>
+                    <div class="box-type">[Module]</div>
+                    <div class="box-desc">
+                      Connection helper / ADO.NET query.
+                    </div>
+                  </div>
+                  <div class="box">
+                    <div class="box-title">Tiện ích chung</div>
+                    <div class="box-type">[Module]</div>
+                    <div class="box-desc">
+                      Hằng số, helper, xử lý dùng chung.
+                    </div>
+                  </div>
+
+                  <div class="box-green box">
+                    <div class="box-title">Thư viện bản đồ GMap.NET</div>
+                    <div class="box-type">[Library trong app]</div>
+                    <div class="box-desc">
+                      Thư viện tích hợp trong ứng dụng, dùng để tải tile và hiển
+                      thị bản đồ.
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- APP TO RESOURCE -->
+        <div class="center">
+          <div class="v-arrow">
+            <div class="line" style="height: 14px"></div>
+            <div class="label">
+              ứng dụng desktop đọc / sử dụng các tài nguyên bên dưới
+            </div>
+            <div class="line" style="height: 14px"></div>
+            <div class="tip-down"></div>
+          </div>
+        </div>
+
+        <!-- RESOURCES -->
+        <div class="split-main">
+          <!-- DB -->
+          <div class="group">
+            <div class="group-title">Cơ sở dữ liệu Khí tượng [MySQL]</div>
+            <div
+              class="group-body"
+              style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px"
+            >
+              <div class="db-group">
+                <div class="db-group-title">Quan trắc</div>
+                <div class="db-group-body">
+                  <div class="db-item"><span class="db-dot"></span>metarkq</div>
+                  <div class="db-item">
+                    <span class="db-dot"></span>tbl_metar
+                  </div>
+                  <div class="db-item"><span class="db-dot"></span>axdata</div>
+                  <div class="db-item">
+                    <span class="db-dot"></span>aerodrome
+                  </div>
+                </div>
+              </div>
+              <div class="db-group">
+                <div class="db-group-title">Radar</div>
+                <div class="db-group-body">
+                  <div class="db-item">
+                    <span class="db-dot"></span>radar_stations
+                  </div>
+                  <div class="db-item">
+                    <span class="db-dot"></span>radar_products_binary
+                  </div>
+                </div>
+              </div>
+              <div class="db-group">
+                <div class="db-group-title">Vệ tinh</div>
+                <div class="db-group-body">
+                  <div class="db-item">
+                    <span class="db-dot"></span>satellite_metadata
+                  </div>
+                  <div class="db-item">
+                    <span class="db-dot"></span>satellite_data
+                  </div>
+                </div>
+              </div>
+              <div class="db-group">
+                <div class="db-group-title">Dự báo</div>
+                <div class="db-group-body">
+                  <div class="db-item">
+                    <span class="db-dot"></span>airport_forecast
+                  </div>
+                  <div class="db-item">
+                    <span class="db-dot"></span>gfs_maps
+                  </div>
+                  <div class="db-item">
+                    <span class="db-dot"></span>gfs_route_maps
+                  </div>
+                  <div class="db-item">
+                    <span class="db-dot"></span>gfs_temporal_maps
+                  </div>
+                  <div class="db-item">
+                    <span class="db-dot"></span>gfs_source
+                  </div>
+                  <div class="db-item">
+                    <span class="db-dot"></span>flightlevels
+                  </div>
+                  <div class="db-item">
+                    <span class="db-dot"></span>prod_gfs_sfc_type
+                  </div>
+                  <div class="db-item">
+                    <span class="db-dot"></span>prod_gfs_level_type
+                  </div>
+                </div>
+              </div>
+              <div class="db-group">
+                <div class="db-group-title">Bản tin / cảnh báo</div>
+                <div class="db-group-body">
+                  <div class="db-item">
+                    <span class="db-dot"></span>loaibantin
+                  </div>
+                  <div class="db-item">
+                    <span class="db-dot"></span>bantinkttv
+                  </div>
+                </div>
+              </div>
+              <div class="db-group">
+                <div class="db-group-title">Mây phân giải thấp</div>
+                <div class="db-group-body">
+                  <div class="db-item">
+                    <span class="db-dot"></span>mayphangiaithap
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- FILE -->
+          <div class="group">
+            <div class="group-title">Hệ thống tập tin cục bộ</div>
+            <div
+              class="group-body"
+              style="display: flex; flex-direction: column; gap: 8px"
+            >
+              <div class="box">
+                <div class="box-title">Map\All.prj</div>
+                <div class="box-type">[Project map]</div>
+                <div class="box-desc">Cấu hình project bản đồ GIS.</div>
+              </div>
+              <div class="box">
+                <div class="box-title">NWP\GFS\CurrentGrib.txt</div>
+                <div class="box-type">[File]</div>
+                <div class="box-desc">Thông tin run GFS hiện tại.</div>
+              </div>
+              <div class="box">
+                <div class="box-title">NWP\GFS\Grids\*.grd</div>
+                <div class="box-type">[Grid files]</div>
+                <div class="box-desc">Grid dữ liệu mô hình.</div>
+              </div>
+              <div class="box">
+                <div class="box-title">Config\Fonts / ColorScale</div>
+                <div class="box-type">[Config files]</div>
+                <div class="box-desc">Font chữ, bảng màu, hiển thị.</div>
+              </div>
+              <div class="box">
+                <div class="box-title">Map\*.shp / *.dbf / *.shx</div>
+                <div class="box-type">[GIS files]</div>
+                <div class="box-desc">Shapefile / lớp địa lý.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TILE -->
+          <div class="group">
+            <div class="group-title">Bản đồ trực tuyến / tile</div>
+            <div class="group-body">
+              <div class="box">
+                <div class="box-title">OSM / OpenCycleTransport</div>
+                <div class="box-type">[External Tile Provider]</div>
+                <div class="box-desc">
+                  Máy chủ tile qua HTTP, dùng khi bật bản đồ trực tuyến.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- EXE -->
+          <div class="group">
+            <div class="group-title">Chương trình ngoài</div>
+            <div
+              class="group-body"
+              style="display: flex; flex-direction: column; gap: 8px"
+            >
+              <div class="box-yellow box">
+                <div class="box-title">Typhoontool.exe</div>
+                <div class="box-type">[Exe ngoài]</div>
+                <div class="box-desc">
+                  Được gọi trực tiếp từ chức năng Cảnh báo bão.
+                </div>
+              </div>
+              <div class="box-yellow box">
+                <div class="box-title">Airport_Statistics_GUI.exe</div>
+                <div class="box-type">[Exe ngoài]</div>
+                <div class="box-desc">
+                  Được gọi trực tiếp từ màn hình Thống kê số liệu.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- DETAILED INTERACTION -->
+        <div class="group">
+          <div class="group-title">
+            Luồng giao tiếp chi tiết hơn giữa các khối kiến trúc
+          </div>
+          <div
+            class="group-body"
+            style="display: flex; flex-direction: column; gap: 12px"
+          >
+            <div class="h-flow-4">
+              <div class="box">
+                <div class="box-title">Quan trắc</div>
+                <div class="box-type">[Gọi API theo chu kỳ + Theo yêu cầu]</div>
+                <div class="box-desc">
+                  - Gọi API theo chu kỳ 5 phút/lần khi tab đang active<br />
+                  - Gọi ngay khi đổi thời gian / trạm / sân bay
+                </div>
+              </div>
+              <div class="h-arrow">
+                <div class="line"></div>
+                <div class="label">MySQL read</div>
+                <div class="tip"></div>
+              </div>
+              <div class="box">
+                <div class="box-title">Cơ sở dữ liệu Khí tượng</div>
+                <div class="box-type">[Nguồn đọc]</div>
+                <div class="box-desc">
+                  metarkq, tbl_metar, axdata, aerodrome
+                </div>
+              </div>
+              <div class="h-arrow">
+                <div class="line"></div>
+                <div class="label">trả dữ liệu</div>
+                <div class="tip"></div>
+              </div>
+              <div class="box-green box">
+                <div class="box-title">Bảng / bản đồ trong ứng dụng</div>
+                <div class="box-type">[UI update]</div>
+                <div class="box-desc">Cập nhật lưới số liệu, màu cảnh báo</div>
+              </div>
+            </div>
+
+            <div class="h-flow-4">
+              <div class="box">
+                <div class="box-title">Radar</div>
+                <div class="box-type">
+                  [Gọi API theo chu kỳ + Theo yêu cầu + Animation cục bộ]
+                </div>
+                <div class="box-desc">
+                  - Danh sách mốc thời gian: gọi API theo chu kỳ 1 phút/lần<br />
+                  - Frame radar: chỉ gọi khi đổi trạm / product / time<br />
+                  - Animation 1 giây/frame phát cục bộ
+                </div>
+              </div>
+              <div class="h-arrow">
+                <div class="line"></div>
+                <div class="label">MySQL read</div>
+                <div class="tip"></div>
+              </div>
+              <div class="box">
+                <div class="box-title">Cơ sở dữ liệu Khí tượng</div>
+                <div class="box-type">[Nguồn đọc]</div>
+                <div class="box-desc">
+                  radar_stations, radar_products_binary
+                </div>
+              </div>
+              <div class="h-arrow">
+                <div class="line"></div>
+                <div class="label">blob / metadata</div>
+                <div class="tip"></div>
+              </div>
+              <div class="box-green box">
+                <div class="box-title">Overlay radar trên bản đồ</div>
+                <div class="box-type">[UI update]</div>
+                <div class="box-desc">
+                  Decode, tô màu, vẽ overlay lên bản đồ
+                </div>
+              </div>
+            </div>
+
+            <div class="h-flow-4">
+              <div class="box">
+                <div class="box-title">Vệ tinh</div>
+                <div class="box-type">
+                  [Làm mới thủ công + Animation cục bộ]
+                </div>
+                <div class="box-desc">
+                  - Người dùng bấm "Tải ảnh mây" để lấy dữ liệu<br />
+                  - Animation phát cục bộ trên danh sách frame đã tải
+                </div>
+              </div>
+              <div class="h-arrow">
+                <div class="line"></div>
+                <div class="label">MySQL read</div>
+                <div class="tip"></div>
+              </div>
+              <div class="box">
+                <div class="box-title">Cơ sở dữ liệu Khí tượng</div>
+                <div class="box-type">[Nguồn đọc]</div>
+                <div class="box-desc">satellite_metadata, satellite_data</div>
+              </div>
+              <div class="h-arrow">
+                <div class="line"></div>
+                <div class="label">blob ảnh</div>
+                <div class="tip"></div>
+              </div>
+              <div class="box-green box">
+                <div class="box-title">Ảnh vệ tinh / overlay</div>
+                <div class="box-type">[UI update]</div>
+                <div class="box-desc">
+                  Render ảnh, overlay lên bản đồ, animation cục bộ
+                </div>
+              </div>
+            </div>
+
+            <div class="h-flow-4">
+              <div class="box">
+                <div class="box-title">
+                  Dự báo sân bay / Bản đồ dự báo / Đường bay / Biểu đồ thời gian
+                </div>
+                <div class="box-type">[Theo yêu cầu]</div>
+                <div class="box-desc">
+                  - Chỉ gọi khi người dùng mở màn hình hoặc đổi bộ lọc<br />
+                  - Animation phát lại các frame đã query được
+                </div>
+              </div>
+              <div class="h-arrow">
+                <div class="line"></div>
+                <div class="label">MySQL read</div>
+                <div class="tip"></div>
+              </div>
+              <div class="box">
+                <div class="box-title">Cơ sở dữ liệu Khí tượng</div>
+                <div class="box-type">[Nguồn đọc]</div>
+                <div class="box-desc">
+                  airport_forecast, gfs_maps, gfs_route_maps, gfs_temporal_maps
+                </div>
+              </div>
+              <div class="h-arrow">
+                <div class="line"></div>
+                <div class="label">trả dữ liệu / ảnh</div>
+                <div class="tip"></div>
+              </div>
+              <div class="box-green box">
+                <div class="box-title">Bảng / biểu đồ / ảnh</div>
+                <div class="box-type">[UI update]</div>
+                <div class="box-desc">
+                  DataGrid, Chart, PictureBox, map layer
+                </div>
+              </div>
+            </div>
+
+            <div class="h-flow-4">
+              <div class="box">
+                <div class="box-title">Mây phân giải thấp</div>
+                <div class="box-type">[Theo yêu cầu + Animation cục bộ]</div>
+                <div class="box-desc">
+                  - Chỉ tải khi người dùng tìm kiếm theo thời gian / loại ảnh<br />
+                  - Animation phát lại danh sách ảnh đã query được
+                </div>
+              </div>
+              <div class="h-arrow">
+                <div class="line"></div>
+                <div class="label">MySQL read</div>
+                <div class="tip"></div>
+              </div>
+              <div class="box">
+                <div class="box-title">Cơ sở dữ liệu Khí tượng</div>
+                <div class="box-type">[Nguồn đọc]</div>
+                <div class="box-desc">mayphangiaithap</div>
+              </div>
+              <div class="h-arrow">
+                <div class="line"></div>
+                <div class="label">ảnh / metadata</div>
+                <div class="tip"></div>
+              </div>
+              <div class="box-green box">
+                <div class="box-title">Viewer ảnh</div>
+                <div class="box-type">[UI update]</div>
+                <div class="box-desc">
+                  Hiển thị ảnh, zoom, fullscreen, animation cục bộ
+                </div>
+              </div>
+            </div>
+
+            <div class="h-flow-4">
+              <div class="box">
+                <div class="box-title">Mô hình dự báo / GIS</div>
+                <div class="box-type">
+                  [Gọi API theo chu kỳ nền + Theo yêu cầu]
+                </div>
+                <div class="box-desc">
+                  - Đồng bộ GFS nền: gọi API theo chu kỳ 10 phút/lần<br />
+                  - Vẽ lại khi người dùng đổi level / parameter / time
+                </div>
+              </div>
+              <div class="h-arrow">
+                <div class="line"></div>
+                <div class="label">read DB + file</div>
+                <div class="tip"></div>
+              </div>
+              <div class="box">
+                <div class="box-title">Database + File System</div>
+                <div class="box-type">[Nguồn đọc]</div>
+                <div class="box-desc">
+                  gfs_source + All.prj + *.grd + GIS files
+                </div>
+              </div>
+              <div class="h-arrow">
+                <div class="line"></div>
+                <div class="label">grid / config / style</div>
+                <div class="tip"></div>
+              </div>
+              <div class="box-green box">
+                <div class="box-title">Bản đồ / contour trong ứng dụng</div>
+                <div class="box-type">[UI update]</div>
+                <div class="box-desc">
+                  Bản đồ nền, lớp GIS, contour, wind, streamline
+                </div>
+              </div>
+            </div>
+
+            <div class="h-flow-4">
+              <div class="box">
+                <div class="box-title">Bản đồ trực tuyến</div>
+                <div class="box-type">[Theo yêu cầu theo viewport]</div>
+                <div class="box-desc">
+                  - Tile được tải khi pan / zoom / đổi chế độ bản đồ
+                </div>
+              </div>
+              <div class="h-arrow">
+                <div class="line"></div>
+                <div class="label">HTTP</div>
+                <div class="tip"></div>
+              </div>
+              <div class="box">
+                <div class="box-title">Tile provider ngoài</div>
+                <div class="box-type">[Nguồn ngoài]</div>
+                <div class="box-desc">OSM / OpenCycleTransport</div>
+              </div>
+              <div class="h-arrow">
+                <div class="line"></div>
+                <div class="label">trả tile</div>
+                <div class="tip"></div>
+              </div>
+              <div class="box-green box">
+                <div class="box-title">Bản đồ online trong ứng dụng</div>
+                <div class="box-type">[UI update]</div>
+                <div class="box-desc">Render nền bản đồ trực tuyến</div>
+              </div>
+            </div>
+
+            <div class="h-flow-4">
+              <div class="box">
+                <div class="box-title">Cảnh báo bão / Thống kê số liệu</div>
+                <div class="box-type">[Gọi tiến trình ngoài]</div>
+                <div class="box-desc">
+                  - Chạy khi người dùng bấm chức năng tương ứng
+                </div>
+              </div>
+              <div class="h-arrow">
+                <div class="line"></div>
+                <div class="label">Process.Start</div>
+                <div class="tip"></div>
+              </div>
+              <div class="box">
+                <div class="box-title">Exe ngoài</div>
+                <div class="box-type">[Chương trình ngoài]</div>
+                <div class="box-desc">
+                  Typhoontool.exe / Airport_Statistics_GUI.exe
+                </div>
+              </div>
+              <div class="h-arrow">
+                <div class="line"></div>
+                <div class="label">mở giao diện riêng</div>
+                <div class="tip"></div>
+              </div>
+              <div class="box-green box">
+                <div class="box-title">Cửa sổ ngoài ứng dụng</div>
+                <div class="box-type">[External UI]</div>
+                <div class="box-desc">
+                  Mở giao diện ngoài để người dùng thao tác
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ingestion INTO DB -->
+        <div class="center">
+          <div class="v-arrow">
+            <div class="tip-up"></div>
+            <div class="line" style="height: 14px"></div>
+            <div class="label">insert / update dữ liệu vào database</div>
+            <div class="line" style="height: 14px"></div>
+          </div>
+        </div>
+
+        <div class="group">
+          <div class="group-title">Hệ thống thu thập dữ liệu bên ngoài</div>
+          <div class="group-body">
+            <div class="g5">
+              <div class="box-gray box">
+                <div class="box-title">Thu thập quan trắc</div>
+                <div class="box-type">[External System]</div>
+                <div class="box-desc">Insert dữ liệu quan trắc vào DB.</div>
+              </div>
+              <div class="box-gray box">
+                <div class="box-title">Thu thập radar</div>
+                <div class="box-type">[External System]</div>
+                <div class="box-desc">Insert dữ liệu radar vào DB.</div>
+              </div>
+              <div class="box-gray box">
+                <div class="box-title">Thu thập vệ tinh</div>
+                <div class="box-type">[External System]</div>
+                <div class="box-desc">Insert dữ liệu vệ tinh vào DB.</div>
+              </div>
+              <div class="box-gray box">
+                <div class="box-title">Thu thập dự báo</div>
+                <div class="box-type">[External System]</div>
+                <div class="box-desc">
+                  Insert forecast / GFS / route / temporal vào DB.
+                </div>
+              </div>
+              <div class="box-gray box">
+                <div class="box-title">Thu thập bản tin / cảnh báo</div>
+                <div class="box-type">[External System]</div>
+                <div class="box-desc">Insert bản tin và cảnh báo vào DB.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
